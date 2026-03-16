@@ -157,7 +157,7 @@ export default function CheckoutPage() {
       <div style={{ marginTop: 30 }}>
         <h2>Order Summary</h2>
         {cartItems.map(item => (
-          <div key={item._id} style={{ marginBottom: 8 }}>
+          <div key={`${item._id}-${item.unitName}`} style={{ marginBottom: 8 }}>
             {item.name} — {item.unitName} x {item.qty} — KSh {item.unitPrice * item.qty}
           </div>
         ))}

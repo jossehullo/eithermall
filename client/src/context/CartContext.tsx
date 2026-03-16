@@ -28,7 +28,7 @@ interface CartContextType {
   incrementQty: (id: string, unitName: string) => void;
   decrementQty: (id: string, unitName: string) => void;
   removeItem: (id: string, unitName: string) => void;
-  clearCart: () => void;
+  clearCart: () => void; // Added to clear the cart
   canIncrement: (item: CartItem) => boolean;
 }
 
@@ -107,6 +107,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems(prev => prev.filter(i => !(i._id === id && i.unitName === unitName)));
   }
 
+  // Function to clear the cart
   function clearCart() {
     setCartItems([]);
   }
@@ -120,7 +121,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         incrementQty,
         decrementQty,
         removeItem,
-        clearCart,
+        clearCart, // Expose clearCart function
         canIncrement,
       }}
     >
