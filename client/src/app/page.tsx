@@ -19,7 +19,15 @@ export default function HomePage() {
           — or jump straight in and start shopping now.
         </p>
 
-        {/* 📞 Call Section Added Here */}
+        {/* 📢 Price Notice */}
+        <div className="mt-6 rounded-lg border-l-4 border-amber-400 bg-amber-50 px-4 py-3 text-sm text-gray-700">
+          <span className="font-semibold">📢 Price Update:</span> Prices on our website
+          are updated regularly. However, due to frequent changes at our physical outlet,
+          some prices may occasionally differ until the website is updated. We'll always
+          confirm the current price before processing your order.
+        </div>
+
+        {/* 📞 Call Section */}
         <div className="mt-8 flex items-center justify-center gap-2 text-lg font-semibold text-gray-700">
           <span className="text-xl">📞</span>
           <a href="tel:0768903777" className="text-blue-600 hover:underline">
