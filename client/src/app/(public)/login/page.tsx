@@ -21,7 +21,20 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      router.push('/products');
+
+      const savedUser = localStorage.getItem('user');
+
+      if (savedUser) {
+        const loggedInUser = JSON.parse(savedUser);
+
+        if (loggedInUser.role === 'staff' || loggedInUser.role === 'admin') {
+          router.push('/backoffice');
+        } else {
+          router.push('/products');
+        }
+      } else {
+        router.push('/products');
+      }
     } catch (err: any) {
       setError(err?.message || 'Login failed. Please try again.');
     } finally {

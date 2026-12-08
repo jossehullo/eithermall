@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eithermall | Terminal Approval</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f4f6f9;
+        color: #172033;
+      }
+
+      header {
+        background: #172033;
+        color: white;
+        padding: 22px 32px;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 23px;
+      }
+      header p {
+        margin: 7px 0 0;
+        color: #cbd5e1;
+        font-size: 14px;
+      }
+
+      main {
+        max-width: 1100px;
+        margin: 35px auto;
+        padding: 0 22px;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgb(15 23 42 / 4%);
+        margin-bottom: 22px;
+      }
+
+      .panel-heading {
+        padding: 19px 22px;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 700;
+      }
+
+      .content {
+        padding: 22px;
+      }
+
+      .hint {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      input {
+        display: block;
+        width: 100%;
+        max-width: 360px;
+        padding: 12px;
+        margin-bottom: 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 16px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 7px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .primary {
+        background: #172033;
+        color: white;
+      }
+      .approve {
+        background: #166534;
+        color: white;
+      }
+      .reject {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .refresh {
+        background: #e2e8f0;
+        color: #172033;
+      }
+
+      .topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .count {
+        background: #e0e7ff;
+        color: #3730a3;
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-weight: 700;
+      }
+
+      .message {
+        padding: 18px 22px;
+        color: #64748b;
+      }
+      .error {
+        color: #b91c1c;
+      }
+      .success {
+        color: #166534;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 16px 20px;
+        border-bottom: 1px solid #edf0f5;
+        font-size: 14px;
+      }
+
+      th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 20px;
+        background: #fff7ed;
+        color: #9a3412;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      .footer {
+        margin-top: 18px;
+        color: #64748b;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      @media (max-width: 650px) {
+        header {
+          padding: 20px;
+        }
+        main {
+          margin-top: 24px;
+          padding: 0 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Eithermall POS</h1>
+      <p>Shop Network · Terminal Administration</p>
+    </header>
+
+    <main>
+      <section id="setupPanel" class="panel hidden">
+        <div class="panel-heading">Set Up Gateway Administrator</div>
+        <div class="content">
+          <p class="hint">
+            Initial setup must be completed in a browser on the gateway computer. Choose a
+            PIN of 8–12 digits and keep it private.
+          </p>
+          <form id="setupForm">
+            <label for="setupPin">New administrator PIN</label>
+            <input
+              id="setupPin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{8,12}"
+              minlength="8"
+              maxlength="12"
+              autocomplete="new-password"
+              required
+            />
+            <label for="setupConfirm">Confirm PIN</label>
+            <input
+              id="setupConfirm"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{8,12}"
+              minlength="8"
+              maxlength="12"
+              autocomplete="new-password"
+              required
+            />
+            <button class="primary" type="submit">Set Administrator PIN</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="loginPanel" class="panel hidden">
+        <div class="panel-heading">Administrator Login</div>
+        <div class="content">
+          <p class="hint">Sign in to manage terminal registration requests.</p>
+          <form id="loginForm">
+            <label for="loginPin">Administrator PIN</label>
+            <input
+              id="loginPin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{8,12}"
+              minlength="8"
+              maxlength="12"
+              autocomplete="current-password"
+              required
+            />
+            <button class="primary" type="submit">Sign In</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="topline" style="margin-bottom: 22px">
+          <div>
+            <h2>Terminal Approval</h2>
+            <p class="hint">
+              Review computers requesting access to this shop's POS network.
+            </p>
+          </div>
+          <div>
+            <span class="count">Pending: <span id="pendingCount">0</span></span>
+            <button id="refreshButton" class="refresh">Refresh</button>
+            <button id="logoutButton" class="refresh">Sign Out</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">Pending Registration Requests</div>
+          <div id="listMessage" class="message">Loading requests…</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Terminal Name</th>
+                  <th>Terminal ID</th>
+                  <th>Requested</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="terminalRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <div id="globalMessage" class="message hidden" role="status"></div>
+      <div class="footer">Eithermall Retail Systems · Local Terminal Administration</div>
+    </main>
+
+    <script>
+      const setupPanel = document.getElementById('setupPanel');
+      const loginPanel = document.getElementById('loginPanel');
+      const dashboard = document.getElementById('dashboard');
+      const globalMessage = document.getElementById('globalMessage');
+      const listMessage = document.getElementById('listMessage');
+      const rows = document.getElementById('terminalRows');
+      const pendingCount = document.getElementById('pendingCount');
+
+      function message(text, type = '') {
+        globalMessage.textContent = text;
+        globalMessage.className = 'message ' + type;
+        globalMessage.classList.remove('hidden');
+      }
+
+      async function api(url, options = {}) {
+        const response = await fetch(url, {
+          credentials: 'same-origin',
+          ...options,
+          headers: {
+            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(options.headers || {}),
+          },
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Request failed.');
+        }
+
+        return data;
+      }
+
+      async function initialize() {
+        try {
+          const status = await api('/gateway/admin/status');
+
+          setupPanel.classList.add('hidden');
+          loginPanel.classList.add('hidden');
+          dashboard.classList.add('hidden');
+
+          if (status.setupRequired) {
+            setupPanel.classList.remove('hidden');
+            return;
+          }
+
+          if (status.authenticated) {
+            dashboard.classList.remove('hidden');
+            await loadPending();
+            return;
+          }
+
+          loginPanel.classList.remove('hidden');
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      }
+
+      document.getElementById('setupForm').addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const pin = document.getElementById('setupPin').value;
+        const confirm = document.getElementById('setupConfirm').value;
+
+        if (pin !== confirm) {
+          message('The PIN entries do not match.', 'error');
+          return;
+        }
+
+        try {
+          const result = await api('/gateway/admin/setup', {
+            method: 'POST',
+            body: JSON.stringify({ pin }),
+          });
+
+          document.getElementById('setupForm').reset();
+          message(result.message + ' Please sign in.', 'success');
+          await initialize();
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const pin = document.getElementById('loginPin').value;
+
+        try {
+          const result = await api('/gateway/admin/login', {
+            method: 'POST',
+            body: JSON.stringify({ pin }),
+          });
+
+          document.getElementById('loginForm').reset();
+          message(result.message, 'success');
+          await initialize();
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      });
+
+      async function loadPending() {
+        listMessage.textContent = 'Loading requests…';
+        rows.replaceChildren();
+
+        try {
+          const result = await api('/gateway/terminals/pending');
+
+          pendingCount.textContent = result.count;
+
+          if (!result.terminals.length) {
+            listMessage.textContent = 'There are no pending terminal requests.';
+            return;
+          }
+
+          listMessage.textContent = '';
+
+          for (const terminal of result.terminals) {
+            const row = document.createElement('tr');
+
+            const name = document.createElement('td');
+            name.textContent = terminal.terminalName;
+
+            const id = document.createElement('td');
+            id.textContent = terminal.terminalId;
+
+            const date = document.createElement('td');
+            date.textContent = terminal.requestedAt
+              ? new Date(terminal.requestedAt).toLocaleString()
+              : '—';
+
+            const statusCell = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'status';
+            badge.textContent = terminal.status;
+            statusCell.appendChild(badge);
+
+            const actions = document.createElement('td');
+            const actionGroup = document.createElement('div');
+            actionGroup.className = 'actions';
+
+            const approve = document.createElement('button');
+            approve.className = 'approve';
+            approve.textContent = 'Approve';
+            approve.addEventListener('click', () =>
+              decide(terminal.requestId, 'approve')
+            );
+
+            const reject = document.createElement('button');
+            reject.className = 'reject';
+            reject.textContent = 'Reject';
+            reject.addEventListener('click', () => decide(terminal.requestId, 'reject'));
+
+            actionGroup.append(approve, reject);
+            actions.appendChild(actionGroup);
+            row.append(name, id, date, statusCell, actions);
+            rows.appendChild(row);
+          }
+        } catch (error) {
+          listMessage.textContent = error.message;
+          if (error.message.includes('login')) {
+            await initialize();
+          }
+        }
+      }
+
+      async function decide(requestId, decision) {
+        const verb = decision === 'approve' ? 'approve' : 'reject';
+
+        if (!confirm(`Are you sure you want to ${verb} this terminal?`)) return;
+
+        try {
+          const result = await api(
+            `/gateway/terminals/${encodeURIComponent(requestId)}/${decision}`,
+            { method: 'POST', body: JSON.stringify({}) }
+          );
+
+          message(result.message, 'success');
+          await loadPending();
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      }
+
+      document.getElementById('refreshButton').addEventListener('click', loadPending);
+
+      document.getElementById('logoutButton').addEventListener('click', async () => {
+        try {
+          await api('/gateway/admin/logout', {
+            method: 'POST',
+            body: JSON.stringify({}),
+          });
+
+          dashboard.classList.add('hidden');
+          message('You have signed out.', 'success');
+          await initialize();
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      });
+
+      initialize();
+    </script>
+  </body>
+</html>

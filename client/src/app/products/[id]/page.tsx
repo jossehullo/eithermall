@@ -110,7 +110,7 @@ export default function ProductDetailsPage() {
           <h1 style={{ fontSize: 32, fontWeight: 800 }}>{product.name}</h1>
 
           <p style={{ fontSize: 22, color: '#c92a2a', fontWeight: 700 }}>
-            KSh {selectedUom?.price.toLocaleString() ?? product.price}
+            KSh {(selectedUom?.price ?? product.price ?? 0).toLocaleString()}
           </p>
 
           <p style={{ marginTop: 12 }}>{product.description}</p>

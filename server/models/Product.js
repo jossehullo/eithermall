@@ -20,8 +20,19 @@ const packagingSchema = new mongoose.Schema(
     maxQty: { type: Number, default: 0 },
 
     // price for this packaging (optional — admin can set per-pack price)
-    price: { type: Number, default: 0 },
+    buyingPrice: {
+      type: Number,
+      default: 0,
+    },
 
+    sellingPrice: {
+      type: Number,
+      default: 0,
+    },
+    price: {
+      type: Number,
+      default: 0,
+    },
     // mark a packaging as default for sales (e.g. "Pkt" default)
     defaultForSale: { type: Boolean, default: false },
 
@@ -40,25 +51,114 @@ const productSchema = new mongoose.Schema(
     category: { type: String, required: true },
     description: { type: String, default: '' },
 
-    // stock is stored in base pieces (smallest inventory unit)
     stock: { type: Number, default: 0 },
 
-    // image path / filename (we build URL on the fly)
     image: { type: String, default: null },
 
-    // list of packaging options; admin can add many (pcs, dozen, carton, custom)
     packagingOptions: { type: [packagingSchema], default: [] },
 
-    // convenience: name of base packaging (should match one packagingOption where piecesPerUnit === 1)
     baseUnitName: { type: String, default: 'piece' },
 
-    // default sale packaging name (one of packagingOptions.name)
     defaultSaleUnit: { type: String, default: null },
 
-    // fallback/base price per piece (optional)
+    // Website price (keep existing field)
     price: { type: Number, default: 0 },
+
+    /* ===============================
+       RETAIL FIELDS
+    =============================== */
+
+    buyingPrice: {
+      type: Number,
+      default: 0,
+    },
+
+    minimumSellingPrice: {
+      type: Number,
+      default: 5,
+    },
+
+    retailPrice: {
+      type: Number,
+      default: 0,
+    },
+
+    barcode: {
+      type: String,
+      sparse: true,
+      unique: true,
+      trim: true,
+    },
+
+    sku: {
+      type: String,
+      default: '',
+    },
+
+    brand: {
+      type: String,
+      default: '',
+    },
+
+    trackInventory: {
+      type: Boolean,
+      default: true,
+    },
+
+    taxable: {
+      type: Boolean,
+      default: true,
+    },
+
+    retailVisible: {
+      type: Boolean,
+      default: true,
+    },
+
+    websiteVisible: {
+      type: Boolean,
+      default: true,
+    },
+
+    sameAsRetailPrice: {
+      type: Boolean,
+      default: true,
+    },
+
+    active: {
+      type: Boolean,
+      default: true,
+    },
+
+    createdFromWebsite: {
+      type: Boolean,
+      default: false,
+    },
+
+    retailSetupComplete: {
+      type: Boolean,
+      default: false,
+    },
+
+    reorderLevel: {
+      type: Number,
+      default: 5,
+    },
+
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'AWAITING_RETAIL_SETUP', 'DRAFT', 'DISCONTINUED'],
+      default: 'AWAITING_RETAIL_SETUP',
+    },
+
+    migrationComplete: {
+      type: Boolean,
+      default: false,
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 /* 🚀 ADD THIS */
 productSchema.index({ createdAt: -1 });
@@ -92,6 +192,54 @@ productSchema.methods.availableInUnit = function (unitName) {
 productSchema.methods.getPackaging = function (unitName) {
   return (this.packagingOptions || []).find(p => p.name === unitName) || null;
 };
+/* =====================================
+   AUTO CALCULATE MINIMUM SELLING PRICE
+===================================== */
 
+/* =====================================
+   KEEP BASE UOM PRICES SYNCHRONIZED
+===================================== */
+
+productSchema.pre('save', function (next) {
+  /*
+    The Product stores the base buying/selling prices
+    at the top level, while the same base UOM may also
+    exist inside packagingOptions.
+
+    These values must remain synchronized so:
+      Product page
+      Purchase Receiving
+      Product Reports
+      Price History
+    all use the same price.
+  */
+
+  const baseUnit = String(this.baseUnitName || '')
+    .trim()
+    .toLowerCase();
+
+  if (baseUnit && Array.isArray(this.packagingOptions)) {
+    const basePackaging = this.packagingOptions.find(
+      pkg =>
+        String(pkg.name || '')
+          .trim()
+          .toLowerCase() === baseUnit
+    );
+
+    if (basePackaging) {
+      basePackaging.buyingPrice = Number(this.buyingPrice || 0);
+
+      basePackaging.sellingPrice = Number(this.retailPrice || 0);
+
+      basePackaging.price = Number(this.retailPrice || 0);
+
+      this.markModified('packagingOptions');
+    }
+  }
+
+  this.minimumSellingPrice = Number(this.buyingPrice || 0) + 5;
+
+  next();
+});
 const Product = mongoose.models.Product || mongoose.model('Product', productSchema);
 export default Product;

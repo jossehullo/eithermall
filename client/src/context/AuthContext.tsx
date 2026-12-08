@@ -8,11 +8,12 @@ interface User {
   id: string;
   username: string;
   email: string;
-  role: string;
+  role: 'user' | 'staff' | 'admin';
+  isAdmin?: boolean;
   phone?: string;
   avatar?: string;
+  permissions?: string[];
 }
-
 interface AuthResponse {
   success: boolean;
   message: string;
@@ -21,13 +22,20 @@ interface AuthResponse {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>; // ✅ changed
+
+  isAdmin: boolean;
+
+  hasPermission: (permission: string) => boolean;
+
+  login: (email: string, password: string) => Promise<void>;
+
   register: (
     username: string,
     email: string,
     password: string,
     phone?: string
   ) => Promise<AuthResponse>;
+
   logout: () => void;
 }
 
@@ -37,6 +45,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const isAdmin = user?.role === 'admin' || user?.isAdmin === true;
+
+  const hasPermission = (permission: string) => {
+    if (!user) return false;
+
+    if (isAdmin) return true;
+
+    return user.permissions?.includes(permission) === true;
+  };
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
@@ -149,7 +166,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, isAdmin, hasPermission }}
+    >
       {children}
     </AuthContext.Provider>
   );

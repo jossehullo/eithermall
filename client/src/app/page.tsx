@@ -21,9 +21,9 @@ export default function HomePage() {
 
         {/* 📢 Price Notice */}
         <div className="mt-6 rounded-lg border-l-4 border-amber-400 bg-amber-50 px-4 py-3 text-sm text-gray-700">
-          <span className="font-semibold">📢 Price Update:</span> Prices on our website
-          are updated regularly. However, due to frequent changes at our physical outlet,
-          some prices may occasionally differ until the website is updated. We'll always
+          <span className="font-semibold"> Price Update:</span> Prices on our website are
+          updated regularly. However, due to frequent changes at our physical outlet, some
+          prices may occasionally differ until the website is updated. We'll always
           confirm the current price before processing your order.
         </div>
 

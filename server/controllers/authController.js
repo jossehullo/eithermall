@@ -100,6 +100,8 @@ export const loginUser = async (req, res) => {
         username: user.username,
         email: user.email,
         role: user.role,
+        isAdmin: user.isAdmin === true,
+        permissions: user.permissions || [],
       },
       token,
     });

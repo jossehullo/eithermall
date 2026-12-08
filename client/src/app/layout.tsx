@@ -1,5 +1,6 @@
 // client/src/app/layout.tsx
 import './globals.css';
+
 import { Inter } from 'next/font/google';
 import ClientRoot from '@/components/ClientRoot';
 import { ToastProvider } from '@/components/ui/Toast';

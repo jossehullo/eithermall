@@ -11,6 +11,7 @@
     "npm-run-all": "^4.1.5"
   },
   "dependencies": {
+    "@aws-sdk/credential-provider-node": "^3.972.80",
     "@mui/icons-material": "^7.3.5",
     "@mui/material": "^7.3.5",
     "bcryptjs": "^3.0.2",
