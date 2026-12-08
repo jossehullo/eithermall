@@ -1,6 +1,6 @@
 'use client';
 
-import { InvoiceItem } from './InvoiceTable';
+import { InvoiceItem } from '@/types/product';
 
 interface SaleSummaryProps {
   items: InvoiceItem[];
