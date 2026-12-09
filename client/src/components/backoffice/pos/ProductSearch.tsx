@@ -14,7 +14,7 @@ export default function ProductSearch({
   onSelectProduct,
   initialProducts,
 }: ProductSearchProps) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,16 @@ export default function ProductSearch({
     try {
       setLoading(true);
 
-      const res = await fetch('http://localhost:5000/api/products?limit=all');
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(
+        /\/+$/,
+        ''
+      ).replace(/\/api$/i, '');
+
+      if (!API_BASE_URL) {
+        throw new Error('API base URL is not configured');
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/products?limit=all`);
 
       if (!res.ok) {
         throw new Error('Failed to load products');

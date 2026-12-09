@@ -135,7 +135,7 @@ export default function POSPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-4 sm:space-y-6">
       <POSHeader
         onCustomerChange={setCustomer}
         onInvoiceChange={setInvoiceNumber}

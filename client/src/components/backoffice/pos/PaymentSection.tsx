@@ -199,15 +199,18 @@ export default function PaymentSection({
   ===================================== */
 
   return (
-    <div className="bg-white rounded-lg shadow p-4">
+    <div className="w-full min-w-0 bg-white rounded-lg shadow p-3 sm:p-4">
       <h2 className="text-lg font-semibold mb-3">Payments</h2>
 
-      <div className="max-w-sm">
+      <div className="w-full max-w-sm">
         {methods.map(method => {
           const payment = payments.find(item => item.methodId === method._id);
 
           return (
-            <div key={method._id} className="flex items-center justify-between mb-2">
+            <div
+              key={method._id}
+              className="flex items-center justify-between gap-3 mb-2"
+            >
               <span className="font-medium text-sm w-24">{method.name}</span>
 
               <input

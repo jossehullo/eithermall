@@ -159,7 +159,7 @@ export default function POSHeader({
   }, [selectedCustomer, customers, onCustomerChange]);
 
   return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
+    <div className="bg-white rounded-lg shadow p-3 sm:p-6 mb-4 sm:mb-6 min-w-0">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Customer */}
         <div>
@@ -237,7 +237,7 @@ export default function POSHeader({
       </div>
 
       {customer?.creditAllowed && (
-        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <div className="mt-4 sm:mt-6 rounded-lg border border-blue-200 bg-blue-50 p-3 sm:p-4 min-w-0">
           <h3 className="font-semibold text-blue-700 mb-3">Customer Credit</h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">

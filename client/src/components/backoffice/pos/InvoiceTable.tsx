@@ -200,11 +200,11 @@ export default function InvoiceTable({
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
 
   return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
+    <div className="bg-white rounded-lg shadow p-3 sm:p-6 mb-6 min-w-0">
       <h2 className="font-semibold text-lg mb-4">Invoice Items</h2>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full border">
+      <div className="w-full overflow-x-auto overscroll-x-contain">
+        <table className="w-full min-w-[850px] border text-sm">
           <thead className="bg-gray-100">
             <tr>
               <th className="border p-2 text-left">Code</th>

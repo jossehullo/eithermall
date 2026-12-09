@@ -8,7 +8,15 @@ import { useAuth } from '@/context/AuthContext';
 import { sidebarMenu } from './SidebarMenu';
 import type { SidebarMenuItem } from '@/types/backoffice';
 
-export default function BackOfficeSidebar() {
+interface BackOfficeSidebarProps {
+  mobileOpen?: boolean;
+  onNavigate?: () => void;
+}
+
+export default function BackOfficeSidebar({
+  mobileOpen = false,
+  onNavigate,
+}: BackOfficeSidebarProps) {
   const { user } = useAuth();
   const pathname = usePathname();
 
@@ -63,7 +71,11 @@ export default function BackOfficeSidebar() {
   };
 
   return (
-    <aside className="w-64 lg:w-72 h-full bg-[#102b49] text-white flex flex-col overflow-hidden">
+    <aside
+      className={`w-64 lg:w-72 h-full bg-[#102b49] text-white flex flex-col overflow-hidden ${
+        mobileOpen ? 'block' : ''
+      }`}
+    >
       {/* BRAND */}
 
       <div className="px-6 py-6 border-b border-white/10 shrink-0">
@@ -146,6 +158,7 @@ export default function BackOfficeSidebar() {
               ) : item.href ? (
                 <Link
                   href={item.href}
+                  onClick={onNavigate}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold ${
                     active
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/30'
@@ -172,6 +185,7 @@ export default function BackOfficeSidebar() {
                       <Link
                         key={child.title}
                         href={child.href!}
+                        onClick={onNavigate}
                         className={`block px-3 py-2 rounded-lg text-xs ${
                           childActive
                             ? 'bg-blue-500/25 text-white font-semibold'
